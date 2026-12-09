@@ -13,8 +13,103 @@ import androidx.core.view.WindowCompat
 
 class NivelesActivity : AppCompatActivity() {
 
+    companion object {
+        const val TOTAL_NIVELES = 10
+
+        // Agrega al intent la configuración del nivel predeterminado indicado
+        fun configurarNivel(intentJuego: Intent, nivel: Int) {
+            when (nivel) {
+                1 -> {
+                    intentJuego.putExtra("operaciones", "SUMA")
+                    intentJuego.putExtra("dificultad", "FACIL")
+                    intentJuego.putExtra("tiempo", 0)
+                    intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
+                    intentJuego.putExtra("cantidad", 5)
+                }
+
+                2 -> {
+                    intentJuego.putExtra("operaciones", "SUMA,RESTA")
+                    intentJuego.putExtra("dificultad", "FACIL")
+                    intentJuego.putExtra("tiempo", 0)
+                    intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
+                    intentJuego.putExtra("cantidad", 5)
+                }
+
+                3 -> {
+                    intentJuego.putExtra("operaciones", "SUMA,RESTA")
+                    intentJuego.putExtra("dificultad", "FACIL")
+                    intentJuego.putExtra("tiempo", 30)
+                    intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
+                    intentJuego.putExtra("cantidad", 5)
+                }
+
+                4 -> {
+                    intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION")
+                    intentJuego.putExtra("dificultad", "FACIL")
+                    intentJuego.putExtra("tiempo", 30)
+                    intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
+                    intentJuego.putExtra("cantidad", 5)
+                }
+
+                5 -> {
+                    intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
+                    intentJuego.putExtra("dificultad", "FACIL")
+                    intentJuego.putExtra("tiempo", 30)
+                    intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
+                    intentJuego.putExtra("cantidad", 5)
+                }
+
+                6 -> {
+                    intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
+                    intentJuego.putExtra("dificultad", "MEDIO")
+                    intentJuego.putExtra("tiempo", 30)
+                    intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
+                    intentJuego.putExtra("cantidad", 7)
+                }
+
+                7 -> {
+                    intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
+                    intentJuego.putExtra("dificultad", "MEDIO")
+                    intentJuego.putExtra("tiempo", 30)
+                    intentJuego.putExtra("tiposPreguntas", "OPERACIONES,PROBLEMAS")
+                    intentJuego.putExtra("cantidad", 7)
+                }
+
+                8 -> {
+                    intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
+                    intentJuego.putExtra("dificultad", "MEDIO")
+                    intentJuego.putExtra("tiempo", 15)
+                    intentJuego.putExtra("tiposPreguntas", "OPERACIONES,PROBLEMAS")
+                    intentJuego.putExtra("cantidad", 7)
+                }
+
+                9 -> {
+                    intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
+                    intentJuego.putExtra("dificultad", "DIFICIL")
+                    intentJuego.putExtra("tiempo", 30)
+                    intentJuego.putExtra("tiposPreguntas", "OPERACIONES,PROBLEMAS")
+                    intentJuego.putExtra("cantidad", 10)
+                }
+
+                10 -> {
+                    intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
+                    intentJuego.putExtra("dificultad", "DIFICIL")
+                    intentJuego.putExtra("tiempo", 15)
+                    intentJuego.putExtra("tiposPreguntas", "OPERACIONES,PROBLEMAS")
+                    intentJuego.putExtra("cantidad", 10)
+                }
+            }
+
+            // Datos del tipo de juego
+            intentJuego.putExtra("tipoJuego", "Nivel $nivel")
+
+            // Permite a JuegoActivity saber qué nivel es (para "Siguiente nivel")
+            intentJuego.putExtra("nivelPredeterminado", nivel)
+        }
+    }
+
     private var nivelCentral = 1
-    private val totalNiveles = 10
+    private val totalNiveles = TOTAL_NIVELES
 
     // Datos del perfil seleccionado
     private var idPerfil = -1
@@ -184,91 +279,8 @@ class NivelesActivity : AppCompatActivity() {
     private fun iniciarJuego(nivel: Int) {
         val intentJuego = Intent(this, JuegoActivity::class.java)
 
-        // Configuración de cada nivel
-        when (nivel) {
-            1 -> {
-                intentJuego.putExtra("operaciones", "SUMA")
-                intentJuego.putExtra("dificultad", "FACIL")
-                intentJuego.putExtra("tiempo", 0)
-                intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
-                intentJuego.putExtra("cantidad", 5)
-            }
-
-            2 -> {
-                intentJuego.putExtra("operaciones", "SUMA,RESTA")
-                intentJuego.putExtra("dificultad", "FACIL")
-                intentJuego.putExtra("tiempo", 0)
-                intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
-                intentJuego.putExtra("cantidad", 5)
-            }
-
-            3 -> {
-                intentJuego.putExtra("operaciones", "SUMA,RESTA")
-                intentJuego.putExtra("dificultad", "FACIL")
-                intentJuego.putExtra("tiempo", 30)
-                intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
-                intentJuego.putExtra("cantidad", 5)
-            }
-
-            4 -> {
-                intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION")
-                intentJuego.putExtra("dificultad", "FACIL")
-                intentJuego.putExtra("tiempo", 30)
-                intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
-                intentJuego.putExtra("cantidad", 5)
-            }
-
-            5 -> {
-                intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
-                intentJuego.putExtra("dificultad", "FACIL")
-                intentJuego.putExtra("tiempo", 30)
-                intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
-                intentJuego.putExtra("cantidad", 5)
-            }
-
-            6 -> {
-                intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
-                intentJuego.putExtra("dificultad", "MEDIO")
-                intentJuego.putExtra("tiempo", 30)
-                intentJuego.putExtra("tiposPreguntas", "OPERACIONES")
-                intentJuego.putExtra("cantidad", 7)
-            }
-
-            7 -> {
-                intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
-                intentJuego.putExtra("dificultad", "MEDIO")
-                intentJuego.putExtra("tiempo", 30)
-                intentJuego.putExtra("tiposPreguntas", "OPERACIONES,PROBLEMAS")
-                intentJuego.putExtra("cantidad", 7)
-            }
-
-            8 -> {
-                intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
-                intentJuego.putExtra("dificultad", "MEDIO")
-                intentJuego.putExtra("tiempo", 15)
-                intentJuego.putExtra("tiposPreguntas", "OPERACIONES,PROBLEMAS")
-                intentJuego.putExtra("cantidad", 7)
-            }
-
-            9 -> {
-                intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
-                intentJuego.putExtra("dificultad", "DIFICIL")
-                intentJuego.putExtra("tiempo", 30)
-                intentJuego.putExtra("tiposPreguntas", "OPERACIONES,PROBLEMAS")
-                intentJuego.putExtra("cantidad", 10)
-            }
-
-            10 -> {
-                intentJuego.putExtra("operaciones", "SUMA,RESTA,MULTIPLICACION,DIVISION")
-                intentJuego.putExtra("dificultad", "DIFICIL")
-                intentJuego.putExtra("tiempo", 15)
-                intentJuego.putExtra("tiposPreguntas", "OPERACIONES,PROBLEMAS")
-                intentJuego.putExtra("cantidad", 10)
-            }
-        }
-
-        // Datos del tipo de juego
-        intentJuego.putExtra("tipoJuego", "Nivel $nivel")
+        // Configuración del nivel (operaciones, dificultad, tiempo, etc.)
+        configurarNivel(intentJuego, nivel)
 
         // Mantiene los datos del perfil seleccionado
         intentJuego.putExtra("idPerfil", idPerfil)
