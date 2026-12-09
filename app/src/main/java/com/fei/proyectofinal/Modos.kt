@@ -37,6 +37,7 @@ class Modos : AppCompatActivity() {
         val btnRegresar = findViewById<MaterialButton>(R.id.btnRegresar)
         val btnNiveles = findViewById<MaterialButton>(R.id.btnNiveles)
         val btnPersonalizado = findViewById<MaterialButton>(R.id.btnPersonalizado)
+        val btnInicio = findViewById<MaterialButton>(R.id.btnInicio)
 
         // Muestra el nombre y la imagen del perfil seleccionado
         txtNombrePerfil.text = nombrePerfil
@@ -44,6 +45,15 @@ class Modos : AppCompatActivity() {
 
         // Regresa a la pantalla anterior
         btnRegresar.setOnClickListener {
+            finish()
+        }
+
+        // Regresa directamente a la pantalla de inicio
+        btnInicio.setOnClickListener {
+            val intent = Intent(this, Inicio::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+            startActivity(intent)
             finish()
         }
 

@@ -45,6 +45,7 @@ class FormularioActivity : AppCompatActivity() {
         configurarAyuda()
         configurarBotonRegresar()
         configurarBotonJugar()
+        configurarBotonInicio()
     }
 
     private fun ocultarBarras() {
@@ -216,6 +217,20 @@ class FormularioActivity : AppCompatActivity() {
         }
     }
 
+    private fun configurarBotonInicio() {
+        val btnInicio = findViewById<Button>(R.id.btnInicio)
+
+        btnInicio.setOnClickListener {
+            val intent = Intent(this, Inicio::class.java)
+
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+
+            startActivity(intent)
+            finish()
+        }
+    }
+
     private fun obtenerOperaciones(): String {
         val ops = mutableListOf<String>()
 
@@ -266,6 +281,13 @@ class FormularioActivity : AppCompatActivity() {
             intentJuego.putExtra("idPerfil", idPerfil)
             intentJuego.putExtra("nombrePerfil", nombrePerfil)
             intentJuego.putExtra("iconoPerfil", iconoPerfil)
+
+            // Confirma la configuración de la partida
+            Toast.makeText(
+                this,
+                "¡Partida personalizada lista!",
+                Toast.LENGTH_SHORT
+            ).show()
 
             startActivity(intentJuego)
         }

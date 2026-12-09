@@ -9,7 +9,7 @@
     <!-- ========== TÍTULO ========== -->
     <com.fei.proyectofinal.OutlinedTextView
         android:id="@+id/tvTituloNiveles"
-        android:layout_width="wrap_content"
+        android:layout_width="240dp"
         android:layout_height="wrap_content"
         android:text="Niveles"
         android:textSize="42sp"
@@ -136,7 +136,7 @@
         android:id="@+id/btnRegresarNiveles"
         android:layout_width="58dp"
         android:layout_height="58dp"
-        android:layout_marginStart="28dp"
+        android:layout_marginStart="24dp"
         android:layout_marginBottom="24dp"
         android:contentDescription="Regresar"
         android:insetLeft="0dp"
@@ -153,6 +153,30 @@
         app:iconTint="@android:color/white"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:strokeWidth="0dp" />
+
+    <!-- ========== BOTÓN INICIO ========== -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnInicio"
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        android:contentDescription="Ir al inicio"
+        android:insetLeft="0dp"
+        android:insetTop="0dp"
+        android:insetRight="0dp"
+        android:insetBottom="0dp"
+        android:text=""
+        app:backgroundTint="#6F687C"
+        app:cornerRadius="29dp"
+        app:icon="@drawable/ic_home"
+        app:iconGravity="textStart"
+        app:iconPadding="0dp"
+        app:iconSize="34dp"
+        app:iconTint="@android:color/white"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:strokeWidth="0dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

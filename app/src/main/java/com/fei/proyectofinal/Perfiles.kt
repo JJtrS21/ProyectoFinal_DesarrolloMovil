@@ -145,6 +145,7 @@ class Perfiles : AppCompatActivity() {
 
         // Si no hay perfiles, muestra un botón informativo
         if (perfiles.isEmpty()) {
+            indiceInicioPerfiles = 0
             contenedorPerfiles.addView(crearBotonVacio())
             actualizarEstadoFlechas(0)
             return
@@ -217,13 +218,32 @@ class Perfiles : AppCompatActivity() {
     private fun crearBotonVacio(): MaterialButton {
         // Botón mostrado cuando todavía no existen perfiles
         return MaterialButton(this).apply {
-            text = "Sin perfiles"
-            textSize = 15f
-            typeface = ResourcesCompat.getFont(this@Perfiles, R.font.fredoka_bold)
+            val titulo = "¡Comienza tu aventura!"
+            val subtitulo = "Crea tu primer perfil"
+
+            val texto = android.text.SpannableString(
+                "$titulo\n$subtitulo"
+            )
+
+            texto.setSpan(
+                android.text.style.RelativeSizeSpan(0.75f),
+                titulo.length + 1,
+                texto.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+
+            text = texto
+            textSize = 18f
+            gravity = android.view.Gravity.CENTER
+            typeface = ResourcesCompat.getFont(
+                this@Perfiles, R.font.fredoka_bold
+            )
             setTextColor(Color.WHITE)
             isAllCaps = false
 
-            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#6A4BB3"))
+            backgroundTintList =
+                ColorStateList.valueOf(Color.parseColor("#6A4BB3"))
+
             strokeColor = ColorStateList.valueOf(Color.WHITE)
             strokeWidth = dp(3)
             cornerRadius = dp(14)
@@ -233,26 +253,47 @@ class Perfiles : AppCompatActivity() {
             minimumWidth = 0
             minimumHeight = 0
 
+            setSingleLine(false)
+            maxLines = 2
+            setPadding(dp(8), 0, dp(8), 0)
+
             layoutParams = LinearLayout.LayoutParams(
-                dp(210),
-                dp(54)
+                dp(260),
+                dp(85)
             )
+
+            // Abre el menú de padres para crear un perfil
+            setOnClickListener {
+                val intent = android.content.Intent(
+                    this@Perfiles, Padres::class.java
+                )
+                startActivity(intent)
+            }
         }
     }
 
     private fun actualizarEstadoFlechas(totalPerfiles: Int) {
-        // Mantiene visibles las flechas
+
+        // Oculta las flechas cuando no es necesario desplazarse
+        if (totalPerfiles <= maxVisibles) {
+            btnSubirPerfiles.visibility = View.INVISIBLE
+            btnBajarPerfiles.visibility = View.INVISIBLE
+
+            btnSubirPerfiles.isEnabled = false
+            btnBajarPerfiles.isEnabled = false
+            return
+        }
+
+        // Muestra las flechas cuando hay más de tres perfiles
         btnSubirPerfiles.visibility = View.VISIBLE
         btnBajarPerfiles.visibility = View.VISIBLE
 
-        // Verifica si se puede mover hacia arriba o hacia abajo
         val puedeSubir = indiceInicioPerfiles > 0
         val puedeBajar = indiceInicioPerfiles < (totalPerfiles - maxVisibles)
 
         btnSubirPerfiles.isEnabled = puedeSubir
         btnBajarPerfiles.isEnabled = puedeBajar
 
-        // Baja la opacidad si la flecha no se puede usar
         btnSubirPerfiles.alpha = if (puedeSubir) 1f else 0.55f
         btnBajarPerfiles.alpha = if (puedeBajar) 1f else 0.55f
     }

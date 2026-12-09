@@ -164,6 +164,7 @@ class Padres : AppCompatActivity() {
         panelHistorial.visibility = View.GONE
 
         txtTituloFormulario.visibility = View.VISIBLE
+        findViewById<View>(R.id.txtDescripcionPerfil).visibility = View.VISIBLE
         findViewById<View>(R.id.lblNombre).visibility = View.VISIBLE
         edtNombrePerfil.visibility = View.VISIBLE
         findViewById<View>(R.id.layoutBotonesFormulario).visibility = View.VISIBLE
@@ -175,6 +176,7 @@ class Padres : AppCompatActivity() {
 
     private fun ocultarFormulario() {
         txtTituloFormulario.visibility = View.GONE
+        findViewById<View>(R.id.txtDescripcionPerfil).visibility = View.GONE
         findViewById<View>(R.id.lblNombre).visibility = View.GONE
         edtNombrePerfil.visibility = View.GONE
         findViewById<View>(R.id.lblFoto).visibility = View.GONE
@@ -545,16 +547,21 @@ class Padres : AppCompatActivity() {
         }
 
         val botonAgregar = MaterialButton(this).apply {
-            text = "+"
-            textSize = 26f
-            typeface = ResourcesCompat.getFont(this@Padres, R.font.fredoka_bold)
+            text = "+ Crear perfil"
+            textSize = 15f
+            typeface = ResourcesCompat.getFont(
+                this@Padres, R.font.fredoka_bold
+            )
             setTextColor(Color.WHITE)
             isAllCaps = false
             gravity = Gravity.CENTER
             textAlignment = View.TEXT_ALIGNMENT_CENTER
             includeFontPadding = false
+            contentDescription = "Crear un perfil para un niño"
 
-            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#6A4BB3"))
+            backgroundTintList =
+                ColorStateList.valueOf(Color.parseColor("#6A4BB3"))
+
             strokeColor = ColorStateList.valueOf(Color.WHITE)
             strokeWidth = dp(3)
             cornerRadius = dp(16)
@@ -564,10 +571,10 @@ class Padres : AppCompatActivity() {
             minimumWidth = 0
             minimumHeight = 0
 
-            setPadding(0, 0, 0, dp(3))
+            setPadding(dp(8), 0, dp(8), 0)
 
             layoutParams = LinearLayout.LayoutParams(
-                dp(48),
+                dp(190),
                 dp(48)
             )
         }

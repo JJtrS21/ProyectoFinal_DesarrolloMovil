@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">ProyectoFinal</string>
 
-    <string name="math_escape">Math Escape:</string>
+    <string name="math_escape">Math Escape</string>
     <string name="aventuras_con_n_meros">¡Aventuras con Números!</string>
     <string name="aventuras_con_10_n_meros">¡Aventuras con\nNúmeros!</string>
 

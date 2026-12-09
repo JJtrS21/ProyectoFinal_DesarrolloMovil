@@ -12,7 +12,7 @@
         android:id="@+id/btnSalirJuego"
         android:layout_width="58dp"
         android:layout_height="58dp"
-        android:layout_marginStart="28dp"
+        android:layout_marginStart="24dp"
         android:layout_marginBottom="24dp"
         android:contentDescription="Salir del juego"
         android:insetLeft="0dp"
@@ -146,9 +146,9 @@
         android:insetBottom="0dp"
         app:layout_constraintBottom_toTopOf="@id/btnRespuesta4"
         app:layout_constraintStart_toEndOf="@id/btnRespuesta1"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btnInicio"
         android:layout_marginStart="8dp"
-        android:layout_marginEnd="24dp"
+        android:layout_marginEnd="16dp"
         android:layout_marginBottom="8dp" />
 
     <Button
@@ -184,9 +184,9 @@
         android:insetBottom="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/btnRespuesta3"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btnInicio"
         android:layout_marginStart="8dp"
-        android:layout_marginEnd="24dp"
+        android:layout_marginEnd="16dp"
         android:layout_marginBottom="24dp" />
 
     <View
@@ -215,5 +215,29 @@
         android:background="@drawable/burbuja_pregunta"
         app:layout_constraintBottom_toTopOf="@+id/ivAnimalito"
         app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- ========== BOTÓN INICIO ========== -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnInicio"
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        android:contentDescription="Ir al inicio"
+        android:insetLeft="0dp"
+        android:insetTop="0dp"
+        android:insetRight="0dp"
+        android:insetBottom="0dp"
+        android:text=""
+        app:backgroundTint="#6F687C"
+        app:cornerRadius="29dp"
+        app:icon="@drawable/ic_home"
+        app:iconGravity="textStart"
+        app:iconPadding="0dp"
+        app:iconSize="34dp"
+        app:iconTint="@android:color/white"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:strokeWidth="0dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

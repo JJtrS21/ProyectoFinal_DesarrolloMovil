@@ -9,12 +9,12 @@
         xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:background="@drawable/summer_camp_forest">
 
         <com.fei.proyectofinal.OutlinedTextView
             android:id="@+id/tvTitulo"
-            android:layout_width="wrap_content"
+            android:layout_width="360dp"
             android:layout_height="wrap_content"
             android:text="Personalizado"
             android:textSize="42sp"
@@ -23,12 +23,12 @@
             android:gravity="center"
             android:paddingStart="20dp"
             android:paddingEnd="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="16dp" />
+            android:layout_marginTop="8dp" />
 
     <!-- ========== BLOQUE OPERACIONES ========== -->
         <LinearLayout
@@ -360,15 +360,17 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="@drawable/marco_formulario"
-            android:padding="12dp"
+            android:padding="8dp"
             android:gravity="center"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="12dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
             app:layout_constraintStart_toEndOf="@id/btnRegresar"
             app:layout_constraintEnd_toStartOf="@id/btnJugar"
-            app:layout_constraintTop_toBottomOf="@+id/bloqueOperaciones"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="10dp"
-            android:layout_marginStart="20dp"
-            android:layout_marginEnd="20dp">
+            app:layout_constraintTop_toBottomOf="@id/bloqueOperaciones"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintVertical_bias="0.0">
 
             <!-- Título -->
             <TextView
@@ -439,7 +441,7 @@
             android:id="@+id/btnRegresar"
             android:layout_width="58dp"
             android:layout_height="58dp"
-            android:layout_marginStart="28dp"
+            android:layout_marginStart="24dp"
             android:layout_marginBottom="24dp"
             android:contentDescription="Regresar"
             android:insetLeft="0dp"
@@ -472,10 +474,33 @@
             android:insetBottom="0dp"
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnInicio"
             app:layout_constraintBottom_toBottomOf="parent"
-            android:layout_marginEnd="24dp"
+            android:layout_marginEnd="16dp"
             android:layout_marginBottom="24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnInicio"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="24dp"
+            android:contentDescription="Ir al inicio"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:text=""
+            app:backgroundTint="#6F687C"
+            app:cornerRadius="29dp"
+            app:icon="@drawable/ic_home"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="34dp"
+            app:iconTint="@android:color/white"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:strokeWidth="0dp" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

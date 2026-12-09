@@ -198,4 +198,41 @@ class SQLiteHelper(context: Context) : SQLiteOpenHelper(
 
         db.close()
     }
+
+    // Obtiene el último nivel disponible para el perfil
+    fun obtenerNivelDesbloqueado(perfil: String): Int {
+
+        val db = readableDatabase
+        val nivelesSuperados = mutableSetOf<String>()
+
+        val cursor = db.rawQuery(
+            """
+        SELECT DISTINCT tipo
+        FROM partidas
+        WHERE perfil = ?
+        AND total > 0
+        AND aciertos * 5 >= total * 3
+        """.trimIndent(),
+            arrayOf(perfil)
+        )
+
+        while (cursor.moveToNext()) {
+            nivelesSuperados.add(cursor.getString(0))
+        }
+
+        cursor.close()
+        db.close()
+
+        var nivelDesbloqueado = 1
+
+        // Comprueba que los niveles se hayan superado en orden
+        while (
+            nivelDesbloqueado < NivelesActivity.TOTAL_NIVELES &&
+            "Nivel $nivelDesbloqueado" in nivelesSuperados
+        ) {
+            nivelDesbloqueado++
+        }
+
+        return nivelDesbloqueado
+    }
 }

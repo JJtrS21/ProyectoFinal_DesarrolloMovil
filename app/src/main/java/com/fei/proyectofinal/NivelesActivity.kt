@@ -10,6 +10,10 @@ import androidx.appcompat.app.AppCompatActivity
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import androidx.core.view.WindowCompat
+import android.widget.Toast
+import android.widget.TextView
+import android.widget.FrameLayout
+import android.view.Gravity
 
 class NivelesActivity : AppCompatActivity() {
 
@@ -110,6 +114,7 @@ class NivelesActivity : AppCompatActivity() {
 
     private var nivelCentral = 1
     private val totalNiveles = TOTAL_NIVELES
+    private var nivelDesbloqueado = 1
 
     // Datos del perfil seleccionado
     private var idPerfil = -1
@@ -153,6 +158,11 @@ class NivelesActivity : AppCompatActivity() {
         ivNivelIzquierdo = findViewById(R.id.ivNivelIzquierdo)
         ivNivelCentral = findViewById(R.id.ivNivelCentral)
         ivNivelDerecho = findViewById(R.id.ivNivelDerecho)
+        val btnInicio = findViewById<Button>(R.id.btnInicio)
+
+        // Consulta el progreso del perfil seleccionado
+        nivelDesbloqueado = SQLiteHelper(this)
+            .obtenerNivelDesbloqueado(nombrePerfil)
 
         // Muestra los niveles iniciales
         actualizarCarrusel()
@@ -198,11 +208,27 @@ class NivelesActivity : AppCompatActivity() {
         btnRegresar.setOnClickListener {
             finish()
         }
+
+        // Regresa directamente al menú principal
+        btnInicio.setOnClickListener {
+            val intent = Intent(this, Inicio::class.java)
+
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+
+            startActivity(intent)
+            finish()
+        }
     }
 
     override fun onResume() {
         super.onResume()
         ocultarBarras()
+
+        nivelDesbloqueado = SQLiteHelper(this)
+            .obtenerNivelDesbloqueado(nombrePerfil)
+
+        actualizarCarrusel()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -237,6 +263,48 @@ class NivelesActivity : AppCompatActivity() {
         }
     }
 
+    private fun actualizarEstadoNivel(
+        vista: View,
+        imagen: ImageView,
+        nivel: Int
+    ) {
+        val bloqueado = nivel > nivelDesbloqueado
+
+        // Reduce la opacidad del número bloqueado
+        imagen.alpha = if (bloqueado) 0.35f else 1f
+
+        val contenedor = vista as FrameLayout
+
+        // Busca el candado para evitar crearlo varias veces
+        var candado = contenedor.findViewWithTag<TextView>("candado")
+
+        if (candado == null) {
+            candado = TextView(this).apply {
+                tag = "candado"
+                text = "🔒"
+                textSize = 24f
+                gravity = Gravity.CENTER
+                importantForAccessibility =
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO
+
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                )
+            }
+
+            contenedor.addView(candado)
+        }
+
+        candado.visibility =
+            if (bloqueado) View.VISIBLE else View.GONE
+
+        vista.contentDescription =
+            if (bloqueado) "Nivel $nivel bloqueado"
+            else "Nivel $nivel disponible"
+    }
+
     private fun actualizarCarrusel() {
         val izquierdo = nivelCentral - 1
         val derecho = nivelCentral + 1
@@ -244,7 +312,14 @@ class NivelesActivity : AppCompatActivity() {
         // Muestra nivel izquierdo si existe
         if (izquierdo >= 1) {
             nivelIzquierdo.visibility = View.VISIBLE
+
             ponerImagenONumero(ivNivelIzquierdo, izquierdo)
+
+            actualizarEstadoNivel(
+                nivelIzquierdo,
+                ivNivelIzquierdo,
+                izquierdo
+            )
         } else {
             nivelIzquierdo.visibility = View.INVISIBLE
         }
@@ -252,15 +327,28 @@ class NivelesActivity : AppCompatActivity() {
         // Muestra nivel central
         ponerImagenONumero(ivNivelCentral, nivelCentral)
 
+        actualizarEstadoNivel(
+            nivelCentralView,
+            ivNivelCentral,
+            nivelCentral
+        )
+
         // Muestra nivel derecho si existe
         if (derecho <= totalNiveles) {
             nivelDerecho.visibility = View.VISIBLE
+
             ponerImagenONumero(ivNivelDerecho, derecho)
+
+            actualizarEstadoNivel(
+                nivelDerecho,
+                ivNivelDerecho,
+                derecho
+            )
         } else {
             nivelDerecho.visibility = View.INVISIBLE
         }
 
-        // Activa o desactiva flechas según el nivel actual
+        // Activa o desactiva las flechas
         btnAnterior.isEnabled = nivelCentral > 1
         btnSiguiente.isEnabled = nivelCentral < totalNiveles
     }
@@ -277,9 +365,21 @@ class NivelesActivity : AppCompatActivity() {
     }
 
     private fun iniciarJuego(nivel: Int) {
+
+        // Impide iniciar un nivel bloqueado
+        if (nivel > nivelDesbloqueado) {
+            Toast.makeText(
+                this,
+                "¡Primero supera el nivel $nivelDesbloqueado!",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            return
+        }
+
         val intentJuego = Intent(this, JuegoActivity::class.java)
 
-        // Configuración del nivel (operaciones, dificultad, tiempo, etc.)
+        // Configuración del nivel
         configurarNivel(intentJuego, nivel)
 
         // Mantiene los datos del perfil seleccionado

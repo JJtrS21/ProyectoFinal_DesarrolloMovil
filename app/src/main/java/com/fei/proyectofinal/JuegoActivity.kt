@@ -26,6 +26,7 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var btnRespuesta3: Button
     private lateinit var btnRespuesta4: Button
     private lateinit var btnSalirJuego: Button
+    private lateinit var btnInicio: Button
 
     private lateinit var preguntas: List<Pregunta>
     private var indiceActual = 0
@@ -39,6 +40,9 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var timer: CountDownTimer? = null
     private var enRetroalimentacion = false
     private var juegoTerminado = false
+    private var tiempoRestanteMilis = 0L
+    private var finTemporizador = 0L
+    private var dialogoSalidaAbierto = false
 
     private lateinit var tts: TextToSpeech
     private var ttsListo = false
@@ -57,9 +61,18 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         btnRespuesta3 = findViewById(R.id.btnRespuesta3)
         btnRespuesta4 = findViewById(R.id.btnRespuesta4)
         btnSalirJuego = findViewById(R.id.btnSalirJuego)
+        btnInicio = findViewById(R.id.btnInicio)
 
         // Botón de salir: pide confirmación porque el progreso no se guarda
         btnSalirJuego.setOnClickListener { mostrarDialogoSalir() }
+
+        btnInicio.setOnClickListener {
+            if (juegoTerminado) {
+                irAInicio()
+            } else {
+                mostrarDialogoSalir(true)
+            }
+        }
 
         // El gesto o botón "atrás" del teléfono también debe advertir
         onBackPressedDispatcher.addCallback(this) {
@@ -132,21 +145,72 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     // ==================== SALIR DEL JUEGO ====================
 
-    private fun mostrarDialogoSalir() {
-        AlertDialog.Builder(this)
-            .setTitle("Salir del juego")
+    private fun mostrarDialogoSalir(haciaInicio: Boolean = false) {
+
+        if (dialogoSalidaAbierto) return
+
+        dialogoSalidaAbierto = true
+
+        val reanudarTiempo = tiempoPorPregunta > 0 &&
+                !enRetroalimentacion && !juegoTerminado
+
+        // Pausa el temporizador y conserva el tiempo restante
+        if (reanudarTiempo) {
+            tiempoRestanteMilis = (
+                    finTemporizador -
+                            android.os.SystemClock.elapsedRealtime()
+                    ).coerceAtLeast(0L)
+
+            timer?.cancel()
+        }
+
+        // Detiene temporalmente la voz de la ardilla
+        if (::tts.isInitialized) {
+            tts.stop()
+        }
+
+        var abandonarPartida = false
+
+        val dialogo = AlertDialog.Builder(this)
+            .setTitle(
+                if (haciaInicio) "Regresar al inicio"
+                else "Salir del juego"
+            )
             .setMessage(
-                "¿Seguro que quieres salir?\n\n" +
+                "¿Seguro que quieres abandonar la partida?\n\n" +
                         "Si sales ahora, el progreso de esta partida no se guardará."
             )
-            .setPositiveButton("Salir") { dialog, _ ->
-                dialog.dismiss()
-                finish()
+            .setPositiveButton("Salir") { _, _ ->
+                abandonarPartida = true
+
+                if (haciaInicio) {
+                    irAInicio()
+                } else {
+                    finish()
+                }
             }
             .setNegativeButton("Seguir jugando") { dialog, _ ->
                 dialog.dismiss()
             }
-            .show()
+            .create()
+
+        // Reanuda la partida si el usuario cancela la salida
+        dialogo.setOnDismissListener {
+            dialogoSalidaAbierto = false
+
+            if (!abandonarPartida && !isFinishing && !isDestroyed) {
+
+                if (reanudarTiempo) {
+                    iniciarTemporizador(tiempoRestanteMilis)
+                }
+
+                if (!enRetroalimentacion && !juegoTerminado) {
+                    leerEnunciado(tvBurbujaPregunta.text.toString())
+                }
+            }
+        }
+
+        dialogo.show()
     }
 
     // ==================== TTS ====================
@@ -172,7 +236,7 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun leerEnunciado(texto: String) {
-        if (::tts.isInitialized && ttsListo) {
+        if (::tts.isInitialized && ttsListo && !dialogoSalidaAbierto) {
             val textoCorregido = textoParaLeer(texto)
 
             tts.stop()
@@ -254,21 +318,39 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     // ==================== TEMPORIZADOR ====================
 
-    private fun iniciarTemporizador() {
+    private fun iniciarTemporizador(
+        tiempoMilis: Long = tiempoPorPregunta * 1000L
+    ) {
         timer?.cancel()
 
-        val tiempoMilis = tiempoPorPregunta * 1000L
-        tvTemporizador.text = "⏱ $tiempoPorPregunta"
+        tiempoRestanteMilis = tiempoMilis
+
+        if (tiempoMilis <= 0L) {
+            tvTemporizador.text = "⏱ 0"
+            tiempoAgotado()
+            return
+        }
+
+        finTemporizador =
+            android.os.SystemClock.elapsedRealtime() + tiempoMilis
+
+        tvTemporizador.text = "⏱ ${(tiempoMilis + 999L) / 1000L}"
 
         timer = object : CountDownTimer(tiempoMilis, 1000) {
+
             override fun onTick(millisUntilFinished: Long) {
-                tvTemporizador.text = "⏱ ${millisUntilFinished / 1000}"
+                tiempoRestanteMilis = millisUntilFinished
+
+                tvTemporizador.text =
+                    "⏱ ${(millisUntilFinished + 999L) / 1000L}"
             }
 
             override fun onFinish() {
+                tiempoRestanteMilis = 0L
                 tvTemporizador.text = "⏱ 0"
                 tiempoAgotado()
             }
+
         }.start()
     }
 
@@ -295,12 +377,18 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     // ==================== FINALIZAR ====================
 
+    private fun nivelSuperado(): Boolean {
+        return cantidadTotal > 0 &&
+                aciertos * 5 >= cantidadTotal * 3
+    }
+
     private fun finalizarJuego() {
         timer?.cancel()
 
         // La partida ya terminó: el botón de salir ya no aplica
         juegoTerminado = true
         btnSalirJuego.visibility = View.GONE
+        btnInicio.visibility = View.INVISIBLE
 
         // Guarda la partida solo si hay un perfil válido
         if (perfilActual.isNotEmpty() && perfilActual != "Sin perfil") {
@@ -318,10 +406,38 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         tvContador.text = "¡Juego terminado!"
-        tvBurbujaPregunta.text = "🎉 Acertaste $aciertos de $cantidadTotal"
         tvTemporizador.text = ""
 
-        leerEnunciado("Juego terminado. Acertaste $aciertos de $cantidadTotal")
+        val nivel = intent.getIntExtra("nivelPredeterminado", 0)
+
+        val minimoAciertos = (cantidadTotal * 3 + 4) / 5
+
+        val mensaje = when {
+
+            nivel == 0 -> {
+                "🎉 ¡Juego terminado!\nAcertaste $aciertos de $cantidadTotal"
+            }
+
+            nivelSuperado() -> {
+                if (nivel == NivelesActivity.TOTAL_NIVELES) {
+                    "🏆 ¡Nivel final superado!\n" +
+                            "Acertaste $aciertos de $cantidadTotal"
+                } else {
+                    "🎉 ¡Nivel superado!\n" +
+                            "Acertaste $aciertos de $cantidadTotal"
+                }
+            }
+
+            else -> {
+                "💪 ¡Sigue practicando!\n" +
+                        "Acertaste $aciertos de $cantidadTotal.\n" +
+                        "Necesitas $minimoAciertos aciertos."
+            }
+        }
+
+        tvBurbujaPregunta.text = mensaje
+
+        leerEnunciado(mensaje)
 
         mostrarOpcionesFinales()
     }
@@ -336,8 +452,18 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         opciones.add("Volver a jugar" to { recreate() })
 
-        if (nivel in 1 until NivelesActivity.TOTAL_NIVELES) {
-            opciones.add("Siguiente nivel" to { jugarSiguienteNivel(nivel + 1) })
+        if (
+            nivel in 1 until NivelesActivity.TOTAL_NIVELES &&
+            nivelSuperado()
+        ) {
+            val nivelDisponible = SQLiteHelper(this)
+                .obtenerNivelDesbloqueado(perfilActual)
+
+            if (nivel + 1 <= nivelDisponible) {
+                opciones.add("Siguiente nivel" to {
+                    jugarSiguienteNivel(nivel + 1)
+                })
+            }
         }
 
         opciones.add((if (nivel > 0) "Elegir nivel" else "Editar nivel") to { finish() })
