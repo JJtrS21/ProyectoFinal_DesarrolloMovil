@@ -271,12 +271,18 @@ class Padres : AppCompatActivity() {
         val nombre = edtNombrePerfil.text.toString().trim()
 
         if (nombre.isEmpty()) {
-            Toast.makeText(this, "Escribe un nombre para el perfil", Toast.LENGTH_SHORT).show()
+            mostrarAviso(
+                "Falta el nombre",
+                "Escribe un nombre para el perfil antes de guardar."
+            )
             return
         }
 
         if (existeNombreDuplicado(nombre)) {
-            Toast.makeText(this, "Ya existe un perfil con ese nombre", Toast.LENGTH_SHORT).show()
+            mostrarAviso(
+                "Nombre repetido",
+                "Ya existe un perfil llamado \"$nombre\".\n\nElige otro nombre."
+            )
             return
         }
 
@@ -294,7 +300,13 @@ class Padres : AppCompatActivity() {
                 db.actualizarNombrePerfilEnPartidas(nombreAnterior, nombre)
             }
 
-            Toast.makeText(this, "Perfil actualizado", Toast.LENGTH_SHORT).show()
+            cargarPerfiles()
+            prepararNuevoPerfil()
+
+            mostrarAviso(
+                "Perfil actualizado",
+                "Los cambios del perfil \"$nombre\" se guardaron correctamente."
+            )
         } else {
             val cantidadActual = prefs.getInt("cantidad_perfiles", 0)
             val nuevoNumero = cantidadActual + 1
@@ -306,11 +318,25 @@ class Padres : AppCompatActivity() {
             val totalElementos = nuevoNumero + 1
             indiceInicioPerfiles = maxOf(0, totalElementos - maxVisibles)
 
-            Toast.makeText(this, "Perfil creado", Toast.LENGTH_SHORT).show()
-        }
+            cargarPerfiles()
+            prepararNuevoPerfil()
 
-        cargarPerfiles()
-        prepararNuevoPerfil()
+            mostrarAviso(
+                "Perfil creado",
+                "El perfil \"$nombre\" se creó correctamente."
+            )
+        }
+    }
+
+    // Aviso claro con un solo botón (reemplaza a los Toast de perfiles)
+    private fun mostrarAviso(titulo: String, mensaje: String) {
+        AlertDialog.Builder(this)
+            .setTitle(titulo)
+            .setMessage(mensaje)
+            .setPositiveButton("Aceptar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
     }
 
     private fun confirmarEliminacionPerfil() {
@@ -368,10 +394,13 @@ class Padres : AppCompatActivity() {
         editor.putInt("cantidad_perfiles", cantidad - 1)
         editor.apply()
 
-        Toast.makeText(this, "Perfil eliminado", Toast.LENGTH_SHORT).show()
-
         cargarPerfiles()
         prepararNuevoPerfil()
+
+        mostrarAviso(
+            "Perfil eliminado",
+            "El perfil \"$nombrePerfilEliminado\" y su historial de partidas se eliminaron."
+        )
     }
 
     private fun obtenerPerfilesGuardados(): MutableList<Pair<Int, String>> {
