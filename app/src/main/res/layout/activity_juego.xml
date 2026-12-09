@@ -7,6 +7,30 @@
     android:layout_height="match_parent"
     android:background="@drawable/sunny_forest">
 
+    <!-- ========== BOTÓN SALIR DEL JUEGO ========== -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSalirJuego"
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginBottom="24dp"
+        android:contentDescription="Salir del juego"
+        android:insetLeft="0dp"
+        android:insetTop="0dp"
+        android:insetRight="0dp"
+        android:insetBottom="0dp"
+        android:text=""
+        app:backgroundTint="#6F687C"
+        app:cornerRadius="29dp"
+        app:icon="@drawable/ic_back_curve"
+        app:iconGravity="textStart"
+        app:iconPadding="0dp"
+        app:iconSize="34dp"
+        app:iconTint="@android:color/white"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:strokeWidth="0dp" />
+
     <!-- ========== CONTADOR DE PREGUNTAS ========== -->
     <TextView
         android:id="@+id/tvContadorPreguntas"
@@ -45,10 +69,10 @@
         android:layout_width="120dp"
         android:layout_height="120dp"
         android:layout_marginStart="24dp"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="8dp"
         android:contentDescription="Animalito del bosque"
         android:src="@drawable/animalito"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/btnSalirJuego"
         app:layout_constraintStart_toStartOf="parent" />
 
     <!-- ========== CÍRCULOS DE DIÁLOGO ========== -->
@@ -177,8 +201,8 @@
     <View
         android:layout_width="20dp"
         android:layout_height="20dp"
-        android:layout_marginStart="102dp"
-        android:layout_marginBottom="40dp"
+        android:layout_marginStart="96dp"
+        android:layout_marginBottom="28dp"
         android:background="@drawable/burbuja_pregunta"
         app:layout_constraintBottom_toTopOf="@+id/ivAnimalito"
         app:layout_constraintStart_toStartOf="parent" />
@@ -186,8 +210,8 @@
     <View
         android:layout_width="30dp"
         android:layout_height="30dp"
-        android:layout_marginStart="130dp"
-        android:layout_marginBottom="60dp"
+        android:layout_marginStart="128dp"
+        android:layout_marginBottom="40dp"
         android:background="@drawable/burbuja_pregunta"
         app:layout_constraintBottom_toTopOf="@+id/ivAnimalito"
         app:layout_constraintStart_toStartOf="parent" />
