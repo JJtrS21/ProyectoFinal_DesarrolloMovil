@@ -1,11 +1,14 @@
 package com.fei.proyectofinal
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.speech.tts.TextToSpeech
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.addCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import java.util.Locale
 import android.view.View
@@ -22,6 +25,7 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var btnRespuesta2: Button
     private lateinit var btnRespuesta3: Button
     private lateinit var btnRespuesta4: Button
+    private lateinit var btnSalirJuego: Button
 
     private lateinit var preguntas: List<Pregunta>
     private var indiceActual = 0
@@ -34,6 +38,7 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var perfilActual = "Sin perfil"
     private var timer: CountDownTimer? = null
     private var enRetroalimentacion = false
+    private var juegoTerminado = false
 
     private lateinit var tts: TextToSpeech
     private var ttsListo = false
@@ -51,6 +56,15 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         btnRespuesta2 = findViewById(R.id.btnRespuesta2)
         btnRespuesta3 = findViewById(R.id.btnRespuesta3)
         btnRespuesta4 = findViewById(R.id.btnRespuesta4)
+        btnSalirJuego = findViewById(R.id.btnSalirJuego)
+
+        // Botón de salir: pide confirmación porque el progreso no se guarda
+        btnSalirJuego.setOnClickListener { mostrarDialogoSalir() }
+
+        // El gesto o botón "atrás" del teléfono también debe advertir
+        onBackPressedDispatcher.addCallback(this) {
+            if (juegoTerminado) finish() else mostrarDialogoSalir()
+        }
 
         // Perfil y tipo de juego
         perfilActual = intent.getStringExtra("nombrePerfil") ?: "Sin perfil"
@@ -114,6 +128,25 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
                         View.SYSTEM_UI_FLAG_LAYOUT_STABLE
         }
+    }
+
+    // ==================== SALIR DEL JUEGO ====================
+
+    private fun mostrarDialogoSalir() {
+        AlertDialog.Builder(this)
+            .setTitle("Salir del juego")
+            .setMessage(
+                "¿Seguro que quieres salir?\n\n" +
+                        "Si sales ahora, el progreso de esta partida no se guardará."
+            )
+            .setPositiveButton("Salir") { dialog, _ ->
+                dialog.dismiss()
+                finish()
+            }
+            .setNegativeButton("Seguir jugando") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
     }
 
     // ==================== TTS ====================
@@ -265,6 +298,10 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun finalizarJuego() {
         timer?.cancel()
 
+        // La partida ya terminó: el botón de salir ya no aplica
+        juegoTerminado = true
+        btnSalirJuego.visibility = View.GONE
+
         // Guarda la partida solo si hay un perfil válido
         if (perfilActual.isNotEmpty() && perfilActual != "Sin perfil") {
             val db = SQLiteHelper(this)
@@ -286,15 +323,57 @@ class JuegoActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         leerEnunciado("Juego terminado. Acertaste $aciertos de $cantidadTotal")
 
-        btnRespuesta1.visibility = Button.INVISIBLE
-        btnRespuesta2.visibility = Button.VISIBLE
-        btnRespuesta3.visibility = Button.INVISIBLE
-        btnRespuesta4.visibility = Button.INVISIBLE
+        mostrarOpcionesFinales()
+    }
 
-        btnRespuesta2.text = "Finalizar"
-        btnRespuesta2.setOnClickListener {
-            finish()
+    // ==================== OPCIONES AL TERMINAR ====================
+
+    private fun mostrarOpcionesFinales() {
+        // 0 = nivel personalizado; 1..10 = nivel predeterminado
+        val nivel = intent.getIntExtra("nivelPredeterminado", 0)
+
+        val opciones = mutableListOf<Pair<String, () -> Unit>>()
+
+        opciones.add("Volver a jugar" to { recreate() })
+
+        if (nivel in 1 until NivelesActivity.TOTAL_NIVELES) {
+            opciones.add("Siguiente nivel" to { jugarSiguienteNivel(nivel + 1) })
         }
+
+        opciones.add((if (nivel > 0) "Elegir nivel" else "Editar nivel") to { finish() })
+        opciones.add("Menú de inicio" to { irAInicio() })
+
+        val botones = listOf(btnRespuesta1, btnRespuesta2, btnRespuesta3, btnRespuesta4)
+
+        for (i in botones.indices) {
+            if (i < opciones.size) {
+                botones[i].visibility = View.VISIBLE
+                botones[i].isEnabled = true
+                botones[i].text = opciones[i].first
+                botones[i].setOnClickListener { opciones[i].second() }
+            } else {
+                botones[i].visibility = View.INVISIBLE
+            }
+        }
+    }
+
+    private fun jugarSiguienteNivel(siguiente: Int) {
+        val nuevo = Intent(this, JuegoActivity::class.java)
+
+        // Conserva los datos del perfil y el resto de extras actuales...
+        nuevo.putExtras(intent)
+
+        // ...y sobrescribe la configuración con la del siguiente nivel
+        NivelesActivity.configurarNivel(nuevo, siguiente)
+
+        startActivity(nuevo)
+        finish()
+    }
+
+    private fun irAInicio() {
+        val intentInicio = Intent(this, Inicio::class.java)
+        intentInicio.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intentInicio)
     }
 
     override fun onResume() {
